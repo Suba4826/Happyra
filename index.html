@@ -3000,7 +3000,7 @@ body.playing::before { filter: none !important; }
     var uploaded = null;
     getVideo(it.id).then(function (blob) {
       if (!blob) throw new Error("no video");
-      return moderateEdit(blob).then(function () { return heavyVideo(blob); }).then(function (heavy) {
+      return heavyVideo(blob).then(function (heavy) {
       // the browser only plays mp4 and webm: anything else is re-encoded to webm
       // heavy codecs (HEVC, AV1) or frames wider than 1280 px are also re-encoded, they stutter on many devices
       var playable = /mp4|webm/.test(blob.type || "") && !heavy;
@@ -3017,6 +3017,9 @@ body.playing::before { filter: none !important; }
         return c;
       });
       });
+    }).then(function (blob) {
+      // vérification sur le fichier final, juste avant l'envoi
+      return moderateEdit(blob).then(function () { return blob; });
     }).then(function (blob) {
       var path = "s/" + uid() + (blob.type.indexOf("webm") > -1 ? ".webm" : ".mp4");
       return fetch(SB_URL + "/storage/v1/object/videos/" + path, {
@@ -6799,13 +6802,15 @@ body.playing::before { filter: none !important; }
       "edit_comments?pseudo=eq." + me2,
       "edits?pseudo=eq." + me2,
       "tips?pseudo=eq." + me2,
-      "chat_list?owner=eq." + me2
+      "chat_list?owner=eq." + me2,
+      "libraries?owner=eq." + encodeURIComponent(me)
     ];
     var failed = 0;
     Promise.all(jobs.map(function (path) {
       return friendAction(path, "DELETE").catch(function () { failed++; });
     })).then(function () {
-      try { localStorage.removeItem(libKey()); localStorage.removeItem(chatExtraKey()); } catch (e) {}
+      try { localStorage.removeItem(libKey()); localStorage.removeItem(libSyncKey()); localStorage.removeItem(chatExtraKey()); } catch (e) {}
+      items = [];
       toast(failed ? "Suppression partielle (" + failed + " échec(s))." : "Tes données ont été supprimées.");
       setTimeout(function () { location.reload(); }, 1200);
     });
