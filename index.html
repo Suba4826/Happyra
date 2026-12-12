@@ -2896,10 +2896,14 @@ body.playing::before { filter: none !important; }
   }
   // true when the file uses a heavy codec (HEVC or AV1 in the mp4 header) or is wider or taller than 1280 px
   function heavyVideo(blob) {
-    return blob.arrayBuffer().then(function (buf) {
-      // a native text search is much faster than looping over every byte of a big file on the main thread
-      var txt = new TextDecoder("latin1").decode(new Uint8Array(buf));
-      buf = null;
+    // only the start and the end of the file are read: the codec names sit in the header of the video
+    var SCAN = 4 * 1024 * 1024;
+    var parts = [blob.slice(0, Math.min(SCAN, blob.size))];
+    if (blob.size > SCAN) parts.push(blob.slice(Math.max(SCAN, blob.size - SCAN)));
+    return Promise.all(parts.map(function (p) { return p.arrayBuffer(); })).then(function (bufs) {
+      // a native text search is much faster than looping over every byte on the main thread
+      var txt = bufs.map(function (x) { return new TextDecoder("latin1").decode(new Uint8Array(x)); }).join("\n");
+      bufs = null;
       if (txt.indexOf("hvc1") !== -1 || txt.indexOf("hev1") !== -1 || txt.indexOf("av01") !== -1) return true;
       return new Promise(function (res) {
         var v = document.createElement("video");
