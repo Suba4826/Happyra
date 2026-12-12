@@ -1197,6 +1197,21 @@ body.playing::before { filter: none !important; }
 .report-btn { font-size: 16px; margin-left: 12px; }
 .shp-head .report-btn + .close { margin-left: 12px; }
 .shp-head .clip-btn + .report-btn { margin-left: 12px; }
+/* add / edit dialogs: same cream and gold scrollbar as the chat */
+#addForm, #editForm, .dialog {
+  scrollbar-width: thin; scrollbar-color: #C9913E #FBF5DC;
+}
+#addForm::-webkit-scrollbar, #editForm::-webkit-scrollbar, .dialog::-webkit-scrollbar { width: 12px; }
+#addForm::-webkit-scrollbar-track, #editForm::-webkit-scrollbar-track, .dialog::-webkit-scrollbar-track {
+  background: #FBF5DC; border-left: 2px solid #D9A24C; border-radius: 999px; margin: 6px 0;
+}
+#addForm::-webkit-scrollbar-thumb, #editForm::-webkit-scrollbar-thumb, .dialog::-webkit-scrollbar-thumb {
+  background: linear-gradient(90deg, #F2C46D, #B9803A); border: 2px solid #8F5E22; border-radius: 999px;
+}
+#addForm::-webkit-scrollbar-thumb:hover, #editForm::-webkit-scrollbar-thumb:hover, .dialog::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(90deg, #F6D283, #C98F3E);
+}
+#addForm::-webkit-scrollbar-button, #editForm::-webkit-scrollbar-button, .dialog::-webkit-scrollbar-button { display: none; }
 </style>
 
 <div class="cmp" id="cmpBox" hidden><div class="cmp-top"><span>Compressing the video</span><span id="cmpPct">0%</span></div><div class="cmp-bar"><div class="cmp-fill" id="cmpFill"></div></div><p class="cmp-note">Reste sur cette page pendant la compression : elle se met en pause si tu changes d'onglet ou quittes le site.</p></div>
