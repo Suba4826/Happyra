@@ -2788,7 +2788,7 @@ body.playing::before { filter: none !important; }
         var d = v.duration || 1;
         var total = target * 8 / d;               // bits per second for the whole file
         var audioBps = 64000;
-        var videoBps = Math.max(150000, total - audioBps);
+        var videoBps = Math.max(60000, total - audioBps);
         var w = Math.min(v.videoWidth, 960); // smaller frames: the encoder keeps up with playback
         var h = Math.round(w * v.videoHeight / v.videoWidth);
         var c = document.createElement("canvas");
@@ -3016,10 +3016,15 @@ body.playing::before { filter: none !important; }
         }
       }
       toast(tr("compressing"));
-      return compressVideo(blob, Math.min(blob.size, SHARE_LIMIT * 0.95)).then(function (c) {
-        if (c.size > SHARE_LIMIT) throw new Error("too big");
-        return c;
-      });
+      // the encoder does not always hit the size asked for: try again with a stronger compression
+      var attempt = function (goal, tries) {
+        return compressVideo(blob, goal).then(function (c) {
+          if (c.size <= SHARE_LIMIT) return c;
+          if (tries <= 1) throw new Error("too big");
+          return attempt(goal * 0.7, tries - 1);
+        });
+      };
+      return attempt(Math.min(blob.size, SHARE_LIMIT * 0.9), 3);
       });
     }).then(function (blob) {
       // vérification sur le fichier final, juste avant l'envoi
